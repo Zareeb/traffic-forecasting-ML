@@ -21,7 +21,8 @@ def create_mlp_model(learning_rate=0.001):
     return model, criterion, optimizer
 
 def main():    
-    model, criterion, optimizer = create_mlp_model(lr)
+
+    model, criterion, optimizer = create_mlp_model()
     
     print(model)
     print(criterion)
