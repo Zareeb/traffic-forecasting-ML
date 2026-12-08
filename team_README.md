@@ -9,6 +9,8 @@ pyproject.toml
 uv.lock
 ```
 
+Then simply
+
 ```python
 uv sync
 uv run project.py # or something similar
