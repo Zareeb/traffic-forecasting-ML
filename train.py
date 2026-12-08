@@ -114,20 +114,20 @@ def main():
         if val_mae < best_val_mae:
             best_val_mae = val_mae
             best_epoch = epoch + 1
-            
-        torch.save(
-            {
-                "epoch": best_epoch,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": optimizer.state_dict(),
-                "train_mse": train_loss,
-                "val_mse": val_loss,
-                "val_mae": val_mae,
-                "learning_rate": learning_rate,
-                "batch_size": batch_size,
-            },
-            Path("checkpoints") / "mlp.pt" # Not sure if this creates a directory if it doesn't exist
-        )
+                
+            torch.save(
+                {
+                    "epoch": best_epoch,
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "train_mse": train_loss,
+                    "val_mse": val_loss,
+                    "val_mae": val_mae,
+                    "learning_rate": learning_rate,
+                    "batch_size": batch_size,
+                },
+                Path("checkpoints") / "mlp.pt" # Not sure if this creates a directory if it doesn't exist
+            )
         
         # Calculate elapsed time for the epoch
         elapsed_time = perf_counter() - epoch_start_time
