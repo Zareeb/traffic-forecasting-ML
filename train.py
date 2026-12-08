@@ -7,6 +7,7 @@ from starter_code.load_data import load_split
 from models.mlp import create_mlp_model
 
 from time import perf_counter
+from pathlib import Path
 
 def prepare_data(data):
     """Prepares the data for training and validation."""
@@ -84,12 +85,21 @@ def main():
     # Create the MLP model
     model, criterion, optimizer = create_mlp_model(learning_rate)
     
+    # Initialize best validation MAE to infinity
+    best_val_mae = float('inf')
+    
+    # Best epoch
+    best_epoch = 0
+    
     # Training loop
     epochs = 20 # Number of epochs for training
     start_time = perf_counter()
-    
+        
     for epoch in range(epochs):
+        # Start timing for the epoch
         epoch_start_time = perf_counter()
+        
+        # Train the model for one epoch
         train_loss = train_epoch(
             model, 
             criterion, 
@@ -97,7 +107,29 @@ def main():
             optimizer
         )
         
+        # Validate the model on the validation set
         val_loss, val_mae = validate(model, criterion, val_loader)
+        
+        # Checkpointing: Save the model every epochs
+        if val_mae < best_val_mae:
+            best_val_mae = val_mae
+            best_epoch = epoch + 1
+            
+        torch.save(
+            {
+                "epoch": best_epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "train_mse": train_loss,
+                "val_mse": val_loss,
+                "val_mae": val_mae,
+                "learning_rate": learning_rate,
+                "batch_size": batch_size,
+            },
+            Path("checkpoints") / "mlp.pt" # Not sure if this creates a directory if it doesn't exist
+        )
+        
+        # Calculate elapsed time for the epoch
         elapsed_time = perf_counter() - epoch_start_time
         
         print(
