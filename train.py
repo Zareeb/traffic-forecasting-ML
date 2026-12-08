@@ -1,3 +1,5 @@
+import torch
+
 from torch import from_numpy
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -33,6 +35,25 @@ def train_epoch(model, criterion, loader, optimizer):
         
     return total_loss / len(loader.dataset)
 
+def validate(model, criterion, loader):
+    
+    model.eval()
+    total_loss = 0.0
+    total_absolute_error = 0.0
+    total_values = 0
+    
+    with torch.no_grad():
+        for X_batch, Y_batch in loader:
+            predictions = model(X_batch)
+            loss = criterion(predictions, Y_batch)
+            total_absolute_error += torch.abs(predictions - Y_batch).sum().item()
+            total_loss += loss.item() * X_batch.size(0)  # Accumulate loss weighted by batch size
+            
+            # Count total number of values for MAE calculation
+            total_values += Y_batch.numel() 
+
+    return total_loss / len(loader.dataset), total_absolute_error / total_values
+
 def main():
     # Load the training and validation data
     train_data = load_split("train")
@@ -65,10 +86,27 @@ def main():
 
     # Train the model for one epoch and measure the time taken
     start_time = perf_counter()
-    train_loss = train_epoch(model, criterion, train_loader, optimizer)
-    elapsed_time = perf_counter() - start_time
     
-    print(f"Training Loss: {train_loss:.4f}")
+    epochs = 20
+    
+    for epoch in range(epochs):
+        train_loss = train_epoch(
+            model, 
+            criterion, 
+            train_loader, 
+            optimizer
+        )
+        
+        val_loss, val_mae = validate(model, criterion, val_loader)
+        
+        print(
+            f"Epoch {epoch + 1}/{epochs} - "
+            f"Train MSE: {train_loss:.4f}, "
+            f"Validation MSE: {val_loss:.4f}, "
+            f"Validation MAE: {val_mae:.4f}"
+        )
+            
+    elapsed_time = perf_counter() - start_time
     print(f"Elapsed Time: {elapsed_time:.4f} seconds")
         
 if __name__ == "__main__":
