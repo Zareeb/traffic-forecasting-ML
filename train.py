@@ -128,6 +128,7 @@ def main():
                 },
                 Path("checkpoints") / "mlp.pt" # Not sure if this creates a directory if it doesn't exist
             )
+            print(f"Checkpoint saved at epoch {best_epoch} with Validation MAE: {best_val_mae:.4f}")
         
         # Calculate elapsed time for the epoch
         elapsed_time = perf_counter() - epoch_start_time
@@ -144,6 +145,7 @@ def main():
     print(f"Elapsed Time: {elapsed_time:.4f} seconds")
     print(f"Average Time per Epoch: {elapsed_time / epochs:.4f} seconds")
     print(f"Completed {epochs} epochs of training.")
+    print(f"Best Validation MAE: {best_val_mae:.4f} at epoch {best_epoch}/{epochs}")
         
 if __name__ == "__main__":
     main()
