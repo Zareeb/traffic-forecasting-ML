@@ -1,0 +1,75 @@
+from torch import from_numpy
+from torch.utils.data import DataLoader, TensorDataset
+
+from starter_code.load_data import load_split
+from models.mlp import create_mlp_model
+
+from time import perf_counter
+
+def prepare_data(data):
+    """Prepares the data for training and validation."""
+    
+    mask = data["valid_mask"]
+    
+    X = data["X"].transpose(0, 2, 1)[mask]
+    Y = data["Y"].transpose(0, 2, 1)[mask]
+    
+    return TensorDataset(from_numpy(X), from_numpy(Y))
+
+def train_epoch(model, criterion, loader, optimizer):
+    model.train()
+    total_loss = 0.0
+    
+    for X_batch, Y_batch in loader:
+        optimizer.zero_grad() # Reset gradients
+        
+        predictions = model(X_batch)
+        loss = criterion(predictions, Y_batch)
+        
+        loss.backward()
+        optimizer.step()
+        
+        total_loss += loss.item() * X_batch.size(0)  # Accumulate loss weighted by batch size
+        
+    return total_loss / len(loader.dataset)
+
+def main():
+    # Load the training and validation data
+    train_data = load_split("train")
+    val_data = load_split("validation")
+
+    # Prepare the datasets
+    train_dataset = prepare_data(train_data)
+    val_dataset = prepare_data(val_data)
+    
+    # Adjustable parameters
+    learning_rate = 0.001
+    batch_size = 1024 
+    
+    # Create DataLoaders for batching
+    train_loader = DataLoader(
+        train_dataset, 
+        batch_size, 
+        shuffle=True)
+    
+    val_loader = DataLoader(
+        val_dataset, 
+        batch_size, 
+        shuffle=False)
+    
+    print("Training examples:", len(train_dataset))
+    print("Validation examples:", len(val_dataset))
+
+    # Create the MLP model
+    model, criterion, optimizer = create_mlp_model(learning_rate)
+
+    # Train the model for one epoch and measure the time taken
+    start_time = perf_counter()
+    train_loss = train_epoch(model, criterion, train_loader, optimizer)
+    elapsed_time = perf_counter() - start_time
+    
+    print(f"Training Loss: {train_loss:.4f}")
+    print(f"Elapsed Time: {elapsed_time:.4f} seconds")
+        
+if __name__ == "__main__":
+    main()
