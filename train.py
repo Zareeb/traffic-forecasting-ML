@@ -83,13 +83,13 @@ def main():
 
     # Create the MLP model
     model, criterion, optimizer = create_mlp_model(learning_rate)
-
-    # Train the model for one epoch and measure the time taken
+    
+    # Training loop
+    epochs = 20 # Number of epochs for training
     start_time = perf_counter()
     
-    epochs = 20
-    
     for epoch in range(epochs):
+        epoch_start_time = perf_counter()
         train_loss = train_epoch(
             model, 
             criterion, 
@@ -98,16 +98,20 @@ def main():
         )
         
         val_loss, val_mae = validate(model, criterion, val_loader)
+        elapsed_time = perf_counter() - epoch_start_time
         
         print(
             f"Epoch {epoch + 1}/{epochs} - "
             f"Train MSE: {train_loss:.4f}, "
             f"Validation MSE: {val_loss:.4f}, "
-            f"Validation MAE: {val_mae:.4f}"
-        )
-            
-    elapsed_time = perf_counter() - start_time
+            f"Validation MAE: {val_mae:.4f}, "
+            f"Time: {elapsed_time:.4f} seconds"
+        )        
+    
+    elapsed_time = perf_counter() - start_time    
     print(f"Elapsed Time: {elapsed_time:.4f} seconds")
+    print(f"Average Time per Epoch: {elapsed_time / epochs:.4f} seconds")
+    print(f"Completed {epochs} epochs of training.")
         
 if __name__ == "__main__":
     main()
