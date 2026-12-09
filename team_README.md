@@ -1,41 +1,45 @@
-# Team README file
+# Team README
 
-## How to use
+## Getting started
 
-Reproduce the env with `uv`. Repo has the following files
+Make sure Git and uv are installed.
 
-```
-pyproject.toml
-uv.lock
-```
-
-Then simply run the following
+Clone the repository using SSH:
 
 ```sh
-uv sync
-uv run project.py # or something similar
+git clone git@github.com:Zareeb/cs549-traffic-forecasting.git
 ```
 
-to reconcile project's `venv` with `pyproject.toml`.
-
-## Starting from scratch
-
-**Important**
-
-Make sure you're working on a branch. Clone repo, then
+Alternatively, clone using HTTPS if SSH is not configured:
 
 ```sh
-uv venv
+git clone https://github.com/Zareeb/cs549-traffic-forecasting.git
+```
 
-uv pip install -r requirements.txt
+## Environment setup
 
+The repository includes:
+
+- `pyproject.toml`
+- `uv.lock`
+- `requirements.txt`
+
+Reproduce the project's environment:
+
+```sh
+uv sync --locked
+```
+
+Create the required directories:
+
+```sh
 mkdir checkpoints
-
-source .venv/bin/activate
 ```
 
-### Training
+## Training
 
 ```sh
-python train.py
+uv run train.py
 ```
+
+You don't need to commit/push your local changes. Report experimental results in your assigned GitHub issue or via Discord
