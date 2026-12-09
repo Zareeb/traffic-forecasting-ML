@@ -71,7 +71,6 @@ def main():
     # Prepare the datasets
     train_dataset = prepare_data(train_data)
     val_dataset = prepare_data(val_data)
- 
     
     # Create DataLoaders for batching
     train_loader = DataLoader(
@@ -97,7 +96,12 @@ def main():
     best_epoch = 0
     
     # Training loop
-    start_time = perf_counter()
+    start_time = perf_counter() #   Start timing for the entire training process
+    
+    # Training history
+    train_mse_history = []
+    val_mse_history = []
+    val_mae_history = []
         
     for epoch in range(epochs):
         # Start timing for the epoch
@@ -113,6 +117,11 @@ def main():
         
         # Validate the model on the validation set
         val_loss, val_mae = validate(model, criterion, val_loader)
+        
+        # Append the losses and MAE to the history lists for plotting later        
+        train_mse_history.append(round(train_loss, 4))
+        val_mse_history.append(round(val_loss, 4))
+        val_mae_history.append(round(val_mae, 4))
         
         # Checkpointing: Save the model every epochs
         # Note: This will overwrite the previous checkpoint regardless of whether the validation MAE improved or not.
@@ -151,6 +160,12 @@ def main():
     print(f"Average Time per Epoch: {elapsed_time / epochs:.4f} seconds")
     print(f"Completed {epochs} epochs of training.")
     print(f"Best Validation MAE: {best_val_mae:.4f} at epoch {best_epoch}/{epochs}")
+    
+    # Print training history for plot.py
+    print("\nTraining History:")
+    print(f"train_mse = {train_mse_history}")
+    print(f"val_mse = {val_mse_history}")
+    print(f"val_mae = {val_mae_history}")
         
 if __name__ == "__main__":
     main()
