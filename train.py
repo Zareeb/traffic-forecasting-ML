@@ -56,6 +56,14 @@ def validate(model, criterion, loader):
     return total_loss / len(loader.dataset), total_absolute_error / total_values
 
 def main():
+    # Configurations
+    seed = 0
+    learning_rate = 0.001
+    batch_size = 1024
+    epochs = 20 # Number of epochs for training
+    
+    torch.manual_seed(seed)
+    
     # Load the training and validation data
     train_data = load_split("train")
     val_data = load_split("validation")
@@ -63,10 +71,7 @@ def main():
     # Prepare the datasets
     train_dataset = prepare_data(train_data)
     val_dataset = prepare_data(val_data)
-    
-    # Adjustable parameters
-    learning_rate = 0.001
-    batch_size = 1024 
+ 
     
     # Create DataLoaders for batching
     train_loader = DataLoader(
@@ -92,7 +97,6 @@ def main():
     best_epoch = 0
     
     # Training loop
-    epochs = 20 # Number of epochs for training
     start_time = perf_counter()
         
     for epoch in range(epochs):
@@ -111,6 +115,7 @@ def main():
         val_loss, val_mae = validate(model, criterion, val_loader)
         
         # Checkpointing: Save the model every epochs
+        # Note: This will overwrite the previous checkpoint regardless of whether the validation MAE improved or not.
         if val_mae < best_val_mae:
             best_val_mae = val_mae
             best_epoch = epoch + 1
