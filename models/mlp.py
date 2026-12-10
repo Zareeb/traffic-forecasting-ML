@@ -1,14 +1,13 @@
 import torch
 import torch.nn as nn
 
-def create_mlp_model(learning_rate=0.001) -> tuple[nn.Module, nn.Module, torch.optim.Optimizer]:
-    """
-    Creates a simple MLP model for time series forecasting.
+def create_mlp_model(learning_rate: float = 0.001) -> tuple[nn.Module, nn.Module, torch.optim.Optimizer]:
+    """Creates a simple MLP model for time series forecasting.
     
-    args:
+    Args:
         learning_rate (float): The learning rate for the optimizer.
         
-    returns:
+    Returns:
         model (nn.Module): The MLP model.
         criterion (nn.Module): The loss function.
         optimizer (torch.optim.Optimizer): The optimizer for training.
@@ -32,12 +31,13 @@ def create_mlp_model(learning_rate=0.001) -> tuple[nn.Module, nn.Module, torch.o
 
 def main():
     "For testing purposes"
+    print(f"Testing MLP model creation...")
 
     model, criterion, optimizer = create_mlp_model()
     
-    print(model)
-    print(criterion)
-    print(optimizer)
+    print(f"Model:\n {model}")
+    print(f"Criterion:\n {criterion}")
+    print(f"Optimizer:\n {optimizer}")
     
 
 if __name__ == "__main__":
