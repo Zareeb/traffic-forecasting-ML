@@ -40,4 +40,3 @@ __pycache__/
 .idea/
 .venv/
 .testspace
-plots/
