@@ -14,17 +14,24 @@ def create_mlp_model(learning_rate: float = 0.001) -> tuple[nn.Module, nn.Module
     """
 
     model = nn.Sequential(
-        nn.Linear(12, 64),
+        nn.Linear(12, 256),
         nn.ReLU(),
-        nn.Linear(64, 32),
+        
+        nn.Linear(256, 128),
         nn.ReLU(),
-        nn.Linear(32, 12)
+        
+        nn.Linear(128, 64),
+        nn.ReLU(),
+        
+        nn.Linear(64, 12)
     )
 
     criterion = nn.MSELoss()
+
     optimizer = torch.optim.Adam(
-        model.parameters(), 
-        learning_rate
+        model.parameters(),
+        lr=learning_rate,
+        weight_decay=1e-3
     )
     
     return model, criterion, optimizer
