@@ -1,11 +1,23 @@
+"""Build spatiootemporal feature tensors for traffic forecasting."""
+
 import numpy as np
 import pandas as pd
 
 from models.standardization import standardize_inputs
 
-
+# Generated with Claude (Anthropic 2026) with user input and suggestions, verified locally
 def find_neighbors(data, k=3):
-    """Find the k geographically nearest sensors."""
+    """Find each sensor's ``k`` nearest geographic neighbors.
+
+    Args:
+        data (dict): Dataset containing sensor IDs in the same order as
+            the feature arrays.
+        k (int): Number of neighbors to return for each sensor.
+
+    Returns:
+        np.ndarray: Integer neighbor indices with shape
+            ``(n_sensors, k)``.
+    """
 
     metadata = pd.read_csv(
         "data/sensor_metadata.csv",
@@ -40,7 +52,15 @@ def find_neighbors(data, k=3):
 
 
 def temporal_features(data):
-    """Encode time of day and weekend status."""
+    """Encode time of day and weekend status for each timestamp.
+
+    Args:
+        data (dict): Dataset containing timestamp values.
+
+    Returns:
+        np.ndarray: A float32 array with sine, cosine, and weekend
+            features in columns 0-2.
+    """
 
     timestamps = pd.DatetimeIndex(data["timestamps"])
 
@@ -53,9 +73,22 @@ def temporal_features(data):
         timestamps.dayofweek >= 5
     ]).astype(np.float32)
 
-
+# Generated with Claude (Anthropic 2026) with user input and suggestions, verified locally
 def combined_inputs(data, means, stds, neighbors):
-    """Construct standardized spatial-temporal input features."""
+    """Construct standardized spatial-temporal model inputs.
+
+    Args:
+        data (dict): Dataset containing traffic observations, timestamps,
+            and a validity mask.
+        means (np.ndarray): Per-sensor means used for standardization.
+        stds (np.ndarray): Per-sensor standard deviations used for
+            standardization.
+        neighbors (np.ndarray): Indices of neighboring sensors.
+
+    Returns:
+        tuple[np.ndarray, np.ndarray, np.ndarray]: Combined features,
+            current-sensor means, and current-sensor standard deviations.
+    """
 
     mask = data["valid_mask"]
 

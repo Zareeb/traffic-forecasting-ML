@@ -12,7 +12,7 @@ from models.combined_features import combined_inputs
 
 
 def prepare_data(data, means, stds, neighbors):
-    """Build tensors for the model's spatial-temporal input features.
+    """Build tensors for the model's spatiotemporal input features.
 
     Args:
         data (dict): Dataset split containing input observations and
@@ -75,15 +75,16 @@ def predict(model, data, means, stds, neighbors):
 
 def main():
     """Load the checkpoint, validate predictions, and create a submission."""
+    
     # Load the trained model checkpoint
-    model_name = "FEAT-04.pt"
+    checkpoint_name = "FEAT-04.pt"
     checkpoint = torch.load(
-        Path("checkpoints") / model_name,
+        Path("checkpoints") / checkpoint_name,
         map_location="cpu",
         weights_only=True
     )
 
-    # Construct the model
+    # Construct the model. Similar to training butdiscards criterion and optimizer
     model, criterion, optimizer = create_mlp_model(
         input_dim=checkpoint["input_dim"]
     )
@@ -121,6 +122,7 @@ def main():
 
     print("Valid predictions:", np.isfinite(predictions).sum())
     print("Expected valid predictions:", val_data["valid_mask"].sum() * 12)
+    
     print("Checkpoint epoch:", checkpoint["epoch"])
     print("Checkpoint MAE:", checkpoint["val_mae"])
 
@@ -184,3 +186,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
