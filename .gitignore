@@ -25,6 +25,7 @@ outputs/
 *.pth
 *.ckpt
 submission_*.csv
+error_analysis/*.csv
 
 # Python
 __pycache__/
