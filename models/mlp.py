@@ -1,28 +1,33 @@
 import torch
 import torch.nn as nn
 
-def create_mlp_model(learning_rate: float = 0.001) -> tuple[nn.Module, nn.Module, torch.optim.Optimizer]:
-    """Creates a simple MLP model for time series forecasting.
-    
-    Args:
-        learning_rate (float): The learning rate for the optimizer.
-        
-    Returns:
-        model (nn.Module): The MLP model.
-        criterion (nn.Module): The loss function.
-        optimizer (torch.optim.Optimizer): The optimizer for training.
-    """
 
+def create_mlp_model(
+    # Default parameters corresponding to FEAT-04
+    learning_rate = 0.001, 
+    input_dim = 12, 
+    weight_decay = 1e-3
+    ):
+    """Create the MLP, loss function, and optimizer used for forecasting.
+
+    Args:
+        learning_rate (float): Adam optimizer learning rate.
+        input_dim (int): Number of input features per valid sample.
+
+    Returns:
+        tuple[torch.nn.Module, torch.nn.Module, torch.optim.Optimizer]:
+            The MLP, mean-squared-error loss, and Adam optimizer.
+    """
     model = nn.Sequential(
-        nn.Linear(12, 256),
+        nn.Linear(input_dim, 256),
         nn.ReLU(),
-        
+
         nn.Linear(256, 128),
         nn.ReLU(),
-        
+
         nn.Linear(128, 64),
         nn.ReLU(),
-        
+
         nn.Linear(64, 12)
     )
 
@@ -31,13 +36,13 @@ def create_mlp_model(learning_rate: float = 0.001) -> tuple[nn.Module, nn.Module
     optimizer = torch.optim.Adam(
         model.parameters(),
         lr=learning_rate,
-        weight_decay=1e-3
+        weight_decay = weight_decay
     )
-    
+
     return model, criterion, optimizer
 
 def main():
-    "For testing purposes"
+    # For testing purposes
     print(f"Testing MLP model creation...")
 
     model, criterion, optimizer = create_mlp_model()
